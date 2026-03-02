@@ -1,0 +1,117 @@
+
+MAIN PROGRAM:
+1. Display welcome screen
+2. LOOP (allow user to test different scenarios)
+   a. Display input menu
+   b. Get user input for all investment parameters
+   c. Wait for user to continue
+   d. Calculate and display Report 1 (no monthly deposits)
+   e. Calculate and display Report 2 (with monthly deposits)
+   f. Ask if user wants to try another scenario
+3. End program
+
+
+Class InvestmentAccountSimulator
+    - initialInvestment : double
+    - monthlyDeposit : double
+    - annualInterestRate : double
+    - numberOfYears : int
+
+    + InvestmentAccount()
+    + setInitialInvestment(double) : void
+    + setMonthlyDeposit(double) : void
+    + setAnnualInterest(double) : void
+    + setNumberOfYears(int) : void
+    + getInitialInvestment() : double
+    + getMonthlyDeposit() : double
+    + getAnnualInterest() : double
+    + getNumberOfYears() : int
+    + displayReportWithoutDeposits() : void
+    + displayReportWithDeposits() : void
+    + calculateBalanceWithoutDeposits() : YearlyAccountStatement[0..*]
+    + calculateBalanceWithDeposits() : YearlyAccountStatement[0..*]
+
+
+Class YearlyAccountStatement
+    + year : int
+    + openBalance : double
+    + endBalance : double
+    + earnedInterest : double
+
+    + YearlyAccountStatement()
+
+
+
+
+PROGRAM AirgeadBankingApp
+    DECLARE account : InvestmentAccountSimulator
+    DECLARE continueSimulation : CHAR
+
+    // Display welcome screen
+    OUTPUT "**********************************"
+    OUTPUT "*   Airgead Banking              *"
+    OUTPUT "*   Investment Calculator        *"
+    OUTPUT "**********************************"
+    OUTPUT ""
+
+    // Main program loop - allows testing different scenarios
+    continueSimulation = 'y'
+    WHILE continueSimulation = 'y' OR continueSimulation = 'Y'
+        // Get user input
+        CALL GetUserInput(account)
+
+        // Display both reports
+        CALL account.DisplayReportWithoutDeposits()
+        CALL account.DisplayReportWithDeposits()
+
+        // Ask if user wants to try another scenario
+        OUTPUT ""
+        OUTPUT "Would you like to test another scenario? (y/n): "
+        INPUT continueSimulation
+        OUTPUT ""
+    ENDWHILE
+
+    OUTPUT "Thank you for using Airgead Banking Investment Calculator!"
+ENDPROGRAM
+
+
+PROCEDURE GetUserInput(account : InvestmentAccountSimulator)
+    DECLARE initialAmount : REAL
+    DECLARE monthlyDeposit : REAL
+    DECLARE interestRate : REAL
+    DECLARE years : INTEGER
+
+    OUTPUT "**********************************"
+    OUTPUT "*        Data Input              *"
+    OUTPUT "**********************************"
+    OUTPUT "Initial Investment Amount: $"
+    INPUT initialAmount
+
+    OUTPUT "Monthly Deposit: $"
+    INPUT monthlyDeposit
+
+    OUTPUT "Annual Interest: %"
+    INPUT interestRate
+
+    OUTPUT "Number of years: "
+    INPUT years
+
+    // Set values in account object
+    CALL account.SetInitialInvestment(initialAmount)
+    CALL account.SetMonthlyDeposit(monthlyDeposit)
+    CALL account.SetAnnualInterest(interestRate)
+    CALL account.SetNumberOfYears(years)
+
+    // Display entered values
+    OUTPUT ""
+    OUTPUT "**********************************"
+    OUTPUT "*        Data Input              *"
+    OUTPUT "**********************************"
+    OUTPUT "Initial Investment Amount: $" + initialAmount
+    OUTPUT "Monthly Deposit: $" + monthlyDeposit
+    OUTPUT "Annual Interest: %" + interestRate
+    OUTPUT "Number of years: " + years
+    OUTPUT ""
+    OUTPUT "Press any key to continue..."
+    // Wait for keypress
+ENDPROCEDURE

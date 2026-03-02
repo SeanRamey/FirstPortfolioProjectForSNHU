@@ -1,0 +1,135 @@
+
+PROCEDURE DisplayReportWithoutDeposits()
+    DECLARE yearEndData : ARRAY OF YearlyAccountStatement
+
+    // Calculate the data
+    yearEndData = CalculateBalanceWithoutDeposits()
+
+    // Display report header
+    OUTPUT ""
+    OUTPUT "   Balance and Interest Without Additional Monthly Deposits"
+    OUTPUT "================================================================"
+    OUTPUT " Year          Year End Balance          Year End Earned Interest"
+    OUTPUT "----------------------------------------------------------------"
+
+    // Display each year's data
+    DECLARE i : INTEGER
+    FOR i = 1 TO LENGTH(yearEndData)
+        OUTPUT yearEndData[i].year (formatted with width 4)
+        OUTPUT yearEndData[i].endBalance (formatted as currency with 2 decimals)
+        OUTPUT yearEndData[i].earnedInterest (formatted as currency with 2 decimals)
+    NEXT i
+
+    OUTPUT "================================================================"
+    OUTPUT ""
+ENDPROCEDURE
+
+
+PROCEDURE DisplayReportWithDeposits()
+    DECLARE yearEndData : ARRAY OF YearlyAccountStatement
+
+    // Calculate the data
+    yearEndData = CalculateBalanceWithDeposits()
+
+    // Display report header
+    OUTPUT ""
+    OUTPUT "     Balance and Interest With Additional Monthly Deposits"
+    OUTPUT "================================================================"
+    OUTPUT " Year          Year End Balance          Year End Earned Interest"
+    OUTPUT "----------------------------------------------------------------"
+
+    // Display each year's data
+    DECLARE i : INTEGER
+    FOR i = 1 TO LENGTH(yearEndData)
+        OUTPUT yearEndData[i].year (formatted with width 4)
+        OUTPUT yearEndData[i].endBalance (formatted as currency with 2 decimals)
+        OUTPUT yearEndData[i].earnedInterest (formatted as currency with 2 decimals)
+    NEXT i
+
+    OUTPUT "================================================================"
+    OUTPUT ""
+ENDPROCEDURE
+
+
+FUNCTION CalculateBalanceWithoutDeposits() RETURNS ARRAY OF YearlyAccountStatement
+    DECLARE yearEndData : ARRAY OF YearlyAccountStatement
+    DECLARE openingBalance : REAL
+    DECLARE year : INTEGER
+    DECLARE yearEndInterest : REAL
+    DECLARE currentBalance : REAL
+    DECLARE month : INTEGER
+    DECLARE monthlyInterest : REAL
+    DECLARE yearStatement : YearlyAccountStatement
+
+    yearEndData = []
+    openingBalance = initialInvestment
+
+    FOR year = 1 TO numberOfYears
+        yearEndInterest = 0
+        currentBalance = openingBalance
+
+        // Calculate month by month for this year
+        FOR month = 1 TO 12
+            // Interest formula: Opening Amount * ((Annual Interest / 100) / 12)
+            monthlyInterest = currentBalance * ((annualInterestRate / 100) / 12)
+            yearEndInterest = yearEndInterest + monthlyInterest
+            currentBalance = currentBalance + monthlyInterest
+        NEXT month
+
+        // Store year data in YearlyAccountStatement object
+        yearStatement.year = year
+        yearStatement.openBalance = openingBalance
+        yearStatement.endBalance = currentBalance
+        yearStatement.earnedInterest = yearEndInterest
+        yearEndData[year] = yearStatement
+
+        // Next year's opening balance is this year's closing balance
+        openingBalance = currentBalance
+    NEXT year
+
+    RETURN yearEndData
+ENDFUNCTION
+
+
+FUNCTION CalculateBalanceWithDeposits() RETURNS ARRAY OF YearlyAccountStatement
+    DECLARE yearEndData : ARRAY OF YearlyAccountStatement
+    DECLARE openingBalance : REAL
+    DECLARE year : INTEGER
+    DECLARE yearEndInterest : REAL
+    DECLARE currentBalance : REAL
+    DECLARE month : INTEGER
+    DECLARE total : REAL
+    DECLARE monthlyInterest : REAL
+    DECLARE yearStatement : YearlyAccountStatement
+
+    yearEndData = []
+    openingBalance = initialInvestment
+
+    FOR year = 1 TO numberOfYears
+        yearEndInterest = 0
+        currentBalance = openingBalance
+
+        // Calculate month by month for this year with deposits
+        FOR month = 1 TO 12
+            // Add monthly deposit to current balance
+            total = currentBalance + monthlyDeposit
+
+            // Interest formula: (Opening Amount + Deposited Amount) * ((Annual Interest / 100) / 12)
+            monthlyInterest = total * ((annualInterestRate / 100) / 12)
+            yearEndInterest = yearEndInterest + monthlyInterest
+            currentBalance = total + monthlyInterest
+        NEXT month
+
+        // Store year data in YearlyAccountStatement object
+        yearStatement.year = year
+        yearStatement.openBalance = openingBalance
+        yearStatement.endBalance = currentBalance
+        yearStatement.earnedInterest = yearEndInterest
+        yearEndData[year] = yearStatement
+
+        // Next year's opening balance is this year's closing balance
+        openingBalance = currentBalance
+    NEXT year
+
+    RETURN yearEndData
+ENDFUNCTION
